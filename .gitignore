@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+
+# Virtual environment
+venv/
+
+# Model weights and serialized objects
+*.pt
+*.pth
+*.pkl
+
+# Video files
+*.mp4
+*.avi
