@@ -9,6 +9,8 @@ or
 Endpoints
     POST /api/traffic-state   Contract A in
     GET  /api/dashboard-state live state for the dashboard
+    GET  /api/digital-twin/status   live RL telemetry (reward, confidence, agent actions)
+    POST /api/digital-twin/reset    restart the telemetry episode
     GET  /api/logs            latest traffic_logs + emergency_events
     GET  /                    static dashboard from ../dashboard (when present)
 """
@@ -239,6 +241,36 @@ async def dashboard_state() -> dict[str, Any]:
         "serial": {"target": SERIAL_TARGET, "connected": hub.bridge.connected, "last_line": hub.latest_line},
         "storage_backend": hub.storage.backend,
     }
+
+
+def _twin_or_none() -> Any:
+    """The shared digital-twin optimiser, or None when torch/the module is unavailable."""
+    try:
+        from digital_twin.inference import get_twin
+        return get_twin()
+    except Exception as exc:
+        LOGGER.info("Digital twin telemetry unavailable: %s", exc)
+        return None
+
+
+@app.get("/api/digital-twin/status")
+async def digital_twin_status() -> dict[str, Any]:
+    """Live RL telemetry: episode reward, policy confidence and the agents' current actions."""
+    hub: HubState = app.state.hub
+    twin = await asyncio.to_thread(_twin_or_none)
+    if twin is None:
+        return {"available": False, "reason": "digital_twin package or PyTorch not installed"}
+    snap = hub.controller.snapshot()
+    return await asyncio.to_thread(twin.observe, hub.latest_lanes, snap)
+
+
+@app.post("/api/digital-twin/reset")
+async def digital_twin_reset() -> dict[str, Any]:
+    twin = await asyncio.to_thread(_twin_or_none)
+    if twin is None:
+        return {"available": False}
+    twin.reset_episode()
+    return {"available": True, "status": "reset"}
 
 
 @app.get("/api/logs")

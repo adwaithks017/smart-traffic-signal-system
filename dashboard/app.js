@@ -10,7 +10,7 @@
   var C = { accent: "#2563EB", green: "#16A34A", amber: "#D97706", red: "#DC2626", text: "#0F172A", muted: "#64748B", border: "#E2E8F0" };
   var KOTHAMANGALAM = [10.0602, 76.6350];
 
-  var state = { data: null, online: false, failures: 0, view: "command", perfHistory: [], twin: { steps: 0, reward: 0, labels: [], pi: [], q: [] } };
+  var state = { twinLive: null, data: null, online: false, failures: 0, view: "command", perfHistory: [], twin: { steps: 0, reward: 0, labels: [], pi: [], q: [] } };
   var charts = {};
   var map = null, marker = null;
 
@@ -54,11 +54,12 @@
 
   function buildSchematic() {
     var svg = $("schematic");
-    s("rect", { x: 0, y: 0, width: 600, height: 600, fill: "#F1F5F9" }, svg);
-    s("rect", { x: 220, y: 0, width: 160, height: 600, fill: "#CBD5E1" }, svg);
+    // viewBox is 600x616: the extra 16px keeps the South lane subtitle (y=608) from clipping
+    s("rect", { x: 0, y: 0, width: 600, height: 616, fill: "#F1F5F9" }, svg);
+    s("rect", { x: 220, y: 0, width: 160, height: 616, fill: "#CBD5E1" }, svg);
     s("rect", { x: 0, y: 220, width: 600, height: 160, fill: "#CBD5E1" }, svg);
     s("line", { x1: 300, y1: 0, x2: 300, y2: 220, stroke: "#fff", "stroke-width": 2, "stroke-dasharray": "10 8" }, svg);
-    s("line", { x1: 300, y1: 380, x2: 300, y2: 600, stroke: "#fff", "stroke-width": 2, "stroke-dasharray": "10 8" }, svg);
+    s("line", { x1: 300, y1: 380, x2: 300, y2: 616, stroke: "#fff", "stroke-width": 2, "stroke-dasharray": "10 8" }, svg);
     s("line", { x1: 0, y1: 300, x2: 220, y2: 300, stroke: "#fff", "stroke-width": 2, "stroke-dasharray": "10 8" }, svg);
     s("line", { x1: 380, y1: 300, x2: 600, y2: 300, stroke: "#fff", "stroke-width": 2, "stroke-dasharray": "10 8" }, svg);
     s("rect", { x: 220, y: 220, width: 160, height: 160, fill: "#B6C2D2" }, svg);
@@ -173,7 +174,7 @@
       data: { labels: LANES, datasets: [
         { label: "Vehicles", data: [0, 0, 0, 0], backgroundColor: C.accent, yAxisID: "y" },
         { label: "Queue (m)", data: [0, 0, 0, 0], backgroundColor: C.amber, yAxisID: "y1" }] },
-      options: Object.assign({}, opts, { scales: { y: { beginAtZero: true, title: { display: true, text: "vehicles" } }, y1: { beginAtZero: true, position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "metres" } } } })
+      options: Object.assign({}, opts, { scales: { y: { beginAtZero: true, title: { display: true, text: "vehicles" } }, y1: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "metres" } } } })
     });
     charts.forecast = new Chart($("chartForecast"), {
       type: "bar",
@@ -190,9 +191,9 @@
     charts.twin = new Chart($("chartTwin"), {
       type: "line",
       data: { labels: [], datasets: [
-        { label: "Performance index", data: [], borderColor: C.green, yAxisID: "y", pointRadius: 0, tension: 0.3 },
-        { label: "Total queue (m)", data: [], borderColor: C.amber, yAxisID: "y1", pointRadius: 0, tension: 0.3 }] },
-      options: Object.assign({}, opts, { animation: false, scales: { y: { min: 0, max: 100 }, y1: { beginAtZero: true, position: "right", grid: { drawOnChartArea: false } } } })
+        { label: "Policy confidence (%) / performance index", data: [], borderColor: C.green, yAxisID: "y", pointRadius: 0, tension: 0.3 },
+        { label: "Episode reward (live RL) / total queue (m)", data: [], borderColor: C.amber, yAxisID: "y1", pointRadius: 0, tension: 0.3 }] },
+      options: Object.assign({}, opts, { animation: false, scales: { y: { min: 0, max: 100 }, y1: { position: "right", grid: { drawOnChartArea: false } } } })
     });
   }
 
@@ -325,12 +326,33 @@
     t.steps++; t.reward += -totalQ / 100;
     t.labels.push(t.steps); t.pi.push(num(d.performance_index)); t.q.push(totalQ);
     if (t.labels.length > 120) { t.labels.shift(); t.pi.shift(); t.q.shift(); }
-    $("twSteps").textContent = t.steps;
-    $("twReward").textContent = t.reward.toFixed(1);
+    var live = state.twinLive && state.twinLive.available ? state.twinLive : null;
+    var labels = t.labels, series0 = t.pi, series1 = t.q;
+    $("twRewardLabel").textContent = live ? "Episode reward (live RL)" : "Episode reward (proxy)";
+    if (live) {
+      var h = live.history || [];
+      labels = h.map(function (p) { return p.step; });
+      series0 = h.map(function (p) { return Math.round(num(p.confidence) * 100); });
+      series1 = h.map(function (p) { return num(p.reward); });
+      $("twSteps").textContent = live.episode_steps;
+      $("twReward").textContent = num(live.episode_reward).toFixed(2);
+      $("twPolicy").textContent = live.policy_source === "trained-checkpoint" ? "trained MADDPG checkpoint" : "deterministic prior (untrained)";
+      $("twConf").textContent = (num(live.policy_confidence) * 100).toFixed(0) + "%";
+      var ag = live.agents || {};
+      $("twJ1").textContent = ag.J1 ? ag.J1.action + " (" + (num(ag.J1.confidence) * 100).toFixed(0) + "%)" : "--";
+      $("twJ2").textContent = ag.J2 ? ag.J2.action + " (" + (num(ag.J2.confidence) * 100).toFixed(0) + "%, projected)" : "--";
+      var tr = live.training;
+      $("twTrain").textContent = tr ? num(tr.eval_reward_greedy_policy).toFixed(1) + " vs " + num(tr.eval_reward_fixed_time).toFixed(1) + " (" + tr.episodes + " ep, " + tr.backend + ")" : "no training run yet";
+    } else {
+      $("twSteps").textContent = t.steps;
+      $("twReward").textContent = t.reward.toFixed(1);
+      $("twPolicy").textContent = "digital twin offline"; $("twConf").textContent = "--";
+      $("twJ1").textContent = "--"; $("twJ2").textContent = "--"; $("twTrain").textContent = "--";
+    }
     if (charts.twin) {
-      charts.twin.data.labels = t.labels.slice();
-      charts.twin.data.datasets[0].data = t.pi.slice();
-      charts.twin.data.datasets[1].data = t.q.slice();
+      charts.twin.data.labels = labels.slice();
+      charts.twin.data.datasets[0].data = series0.slice();
+      charts.twin.data.datasets[1].data = series1.slice();
       if (state.view === "twin") charts.twin.update();
     }
     var tb = $("twTable"); tb.textContent = "";
@@ -340,7 +362,16 @@
       tb.appendChild(tr);
     });
   }
-  $("twReset").addEventListener("click", function () { state.twin = { steps: 0, reward: 0, labels: [], pi: [], q: [] }; });
+  $("twReset").addEventListener("click", function () {
+    state.twin = { steps: 0, reward: 0, labels: [], pi: [], q: [] };
+    fetch("/api/digital-twin/reset", { method: "POST" }).catch(function () {});
+  });
+  function pollTwin() {
+    fetch("/api/digital-twin/status", { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function (j) { state.twinLive = j; }).catch(function () { state.twinLive = null; });
+  }
 
   /* ---------------------------------------------------------------- logs */
   var logData = { events: [], traffic: [], backend: "" };
@@ -415,6 +446,7 @@
         renderHub(false, null);
         $("serialDot").className = "dot dot-off"; $("serialText").textContent = "unknown (hub offline)";
       }).then(function () { clearTimeout(timer); inFlight = false; });
+      pollTwin();
     }
     if (state.view === "logs") pollLogs();
   }

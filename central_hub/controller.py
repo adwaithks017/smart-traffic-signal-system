@@ -108,6 +108,8 @@ class SignalController:
     wait_s: dict[str, int] = field(default_factory=lambda: {l: 0 for l in LANES})
     events: list[dict[str, Any]] = field(default_factory=list)
     decision_source: str = "density-weighted"
+    optimizer_lane: Optional[str] = None      # lane of the latest optimiser answer
+    optimizer_green_s: Optional[int] = None   # its suggested green duration, if it gave one
 
     def __post_init__(self) -> None:
         self.rem = self.all_red_time  # start safely: everything red, then first green
@@ -236,7 +238,7 @@ class SignalController:
                 self.decision_source = "emergency-preemption"
             else:
                 nxt = self._select_next(exclude=self.lane_before_red)
-                duration = self._green_duration(nxt)
+                duration = self._timed_green(nxt)
             self.continuous_green = 0
             self.green_total = duration
             self._enter(Kind.GREEN, nxt, duration)
@@ -272,6 +274,13 @@ class SignalController:
         seconds = round(CYCLE_BUDGET_S * demands[lane] / total)
         return max(self.min_green, min(self.max_green, seconds))
 
+    def _timed_green(self, lane: str) -> int:
+        """Green seconds: the optimiser's suggestion for its own lane, else the density rule."""
+        if (self.decision_source == "digital-twin" and self.optimizer_green_s is not None
+                and lane == self.optimizer_lane):
+            return max(self.min_green, min(self.max_green, int(self.optimizer_green_s)))
+        return self._green_duration(lane)
+
     def _optimizer_choice(self) -> Optional[str]:
         if self.optimizer is None:
             return None
@@ -279,9 +288,15 @@ class SignalController:
             snapshot = {l: {"count": d.count, "queue_m": d.queue_m, "density": d.density}
                         for l, d in self.lanes.items()}
             result = self.optimizer(snapshot)
+            seconds: Optional[int] = None
             if isinstance(result, (tuple, list)) and result:
+                if len(result) > 1 and isinstance(result[1], (int, float)) and not isinstance(result[1], bool):
+                    seconds = int(result[1])
                 result = result[0]
-            return lane_from_phase_name(result) if result is not None else None
+            lane = lane_from_phase_name(result) if result is not None else None
+            self.optimizer_lane = lane
+            self.optimizer_green_s = seconds if lane is not None else None
+            return lane
         except Exception as exc:
             LOGGER.warning("Digital twin optimiser failed (%s); using fallback timing", exc)
             return None
@@ -310,7 +325,7 @@ class SignalController:
             return False
         if self._select_next(exclude=None) != self.lane:
             return False
-        extra = min(self._green_duration(self.lane), room)
+        extra = min(self._timed_green(self.lane), room)
         if extra < self.min_green:
             return False
         self.rem = extra

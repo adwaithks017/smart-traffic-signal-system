@@ -68,3 +68,13 @@ def test_logs_endpoint_memory_fallback(client):
 
 def test_root_available_without_dashboard(client):
     assert client.get("/").status_code == 200
+
+
+def test_digital_twin_status_and_reset(client):
+    post(client, ScenarioState())
+    st = client.get("/api/digital-twin/status").json()
+    assert st["available"] is True
+    assert set(st["agents"]) == {"J1", "J2"}
+    assert st["episode_steps"] >= 1 and "episode_reward" in st and "policy_confidence" in st
+    assert client.post("/api/digital-twin/reset").json()["status"] == "reset"
+    assert client.get("/api/digital-twin/status").json()["episode_steps"] == 1

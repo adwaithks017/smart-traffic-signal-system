@@ -58,3 +58,28 @@ python contracts\mock_vision.py
 Open `http://localhost:8000/api/dashboard-state` and `http://localhost:8000/api/logs`. Set `SERIAL_TARGET` at the top of `central_hub/main.py` (`rfc2217://localhost:4000` for Wokwi, `COM3` for hardware). If MySQL or Wokwi is down the hub keeps running and reconnects automatically. Tables `traffic_logs` and `emergency_events` are created on first connect.
 
 Tests: `python -m pytest -q`
+
+## Module 4: SUMO + MADDPG digital twin
+
+`digital_twin/` is a two-intersection arterial corridor (`J1` four-way + `J2` downstream) with a
+PyTorch MADDPG policy (decentralised actors, centralised critics, Polyak targets, replay buffer,
+Gumbel-Softmax phase selection). There is no weather logic anywhere.
+
+PowerShell commands, run from the repository root:
+
+```powershell
+pip install -r requirements.txt
+python -m digital_twin.build_network            # writes digital_twin\net\*.xml, runs netconvert if SUMO is found
+python -m digital_twin.build_network --check    # report what is missing
+python -m digital_twin.train --episodes 50      # writes digital_twin\checkpoints\maddpg_actor.pt + training_metrics.json
+python -m digital_twin.train --episodes 50 --backend analytical   # force the SUMO-free model
+```
+
+* SUMO is optional. Install Eclipse SUMO and set `$env:SUMO_HOME = 'C:\Program Files (x86)\Eclipse\Sumo'`
+  (or `pip install eclipse-sumo traci libsumo`). `--backend auto` (default) uses SUMO when the network and
+  bindings exist, otherwise the analytical queueing model; tests always use the analytical model.
+* The central hub loads `digital_twin.inference.get_optimal_phase` automatically. It returns
+  `(phase, green_seconds)`; emergency/accident overrides in `controller.py` always win. Without a trained
+  checkpoint it uses a deterministic max-pressure prior policy. `*.pt` files are git-ignored.
+* `GET /api/digital-twin/status` feeds the dashboard's SUMO Digital Twin tab (live episode reward, policy
+  confidence, J1/J2 actions); `POST /api/digital-twin/reset` restarts the telemetry episode.
