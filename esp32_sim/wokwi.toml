@@ -1,9 +1,9 @@
 [wokwi]
 version = 1
 # Arduino CLI build output (see README). For PlatformIO use:
-#   firmware = '.pio/build/esp32doit-devkit-v1/firmware.bin'
-#   elf      = '.pio/build/esp32doit-devkit-v1/firmware.elf'
-firmware = 'build/esp32.esp32.esp32doit-devkit-v1/sketch.ino.bin'
-elf = 'build/esp32.esp32.esp32doit-devkit-v1/sketch.ino.elf'
+firmware = '.pio/build/esp32doit-devkit-v1/firmware.bin'
+elf      = '.pio/build/esp32doit-devkit-v1/firmware.elf'
+# firmware = 'build/esp32.esp32.esp32doit-devkit-v1/sketch.ino.bin'
+# elf = 'build/esp32.esp32.esp32doit-devkit-v1/sketch.ino.elf'
 # Exposes the ESP32 UART0 as rfc2217://localhost:4000 for central_hub.
 rfc2217ServerPort = 4000

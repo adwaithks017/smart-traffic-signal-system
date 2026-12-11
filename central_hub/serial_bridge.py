@@ -42,7 +42,7 @@ class SerialBridge:
 
             if "://" in self.target:
                 port = serial.serial_for_url(
-                    self.target, baudrate=self.baudrate, timeout=1, write_timeout=2
+                    self.target, baudrate=self.baudrate, timeout=1
                 )
             else:
                 port = serial.Serial(
