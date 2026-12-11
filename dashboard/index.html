@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Traffic Command Center</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Views">
+    <div class="brand" title="Smart Traffic">ST</div>
+    <button class="nav-btn active" data-view="command">
+      <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z"/></svg><span>Command Center</span></button>
+    <button class="nav-btn" data-view="cctv">
+      <svg viewBox="0 0 24 24"><path d="M3 4h8v7H3zm10 0h8v7h-8zM3 13h8v7H3zm10 0h8v7h-8z"/></svg><span>4-Lane CCTV Grid</span></button>
+    <button class="nav-btn" data-view="twin">
+      <svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5zm0 11L4.5 9.3 2 10.5l10 5 10-5-2.5-1.2zm0 4.5L4.5 13.8 2 15l10 5 10-5-2.5-1.2z"/></svg><span>SUMO Digital Twin</span></button>
+    <button class="nav-btn" data-view="logs">
+      <svg viewBox="0 0 24 24"><path d="M4 4h16v4H4zm0 6h16v4H4zm0 6h16v4H4z"/></svg><span>Historical MySQL Logs</span></button>
+  </nav>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="status-group">
+        <span id="modeBadge" class="badge badge-adaptive">ADAPTIVE</span>
+        <div class="phase-box">
+          <span class="label">Active phase</span>
+          <span><b id="phaseName">--</b> <span id="phaseCountdown" class="countdown">--s</span></span>
+        </div>
+        <div class="phase-box">
+          <span class="label">Serial link</span>
+          <span><i id="serialDot" class="dot dot-off"></i><span id="serialText">unknown</span></span>
+        </div>
+        <div class="phase-box">
+          <span class="label">Hub / storage</span>
+          <span><i id="hubDot" class="dot dot-off"></i><span id="hubText">connecting...</span></span>
+        </div>
+      </div>
+      <div class="clock" id="clock">--:--:--</div>
+    </header>
+    <div id="alertBanner" class="banner hidden" role="alert"></div>
+
+    <!-- COMMAND CENTER -->
+    <section id="view-command" class="view active">
+      <div class="split">
+        <div class="card map-card">
+          <div class="card-head">
+            <h2>Intersection</h2>
+            <div class="toggle">
+              <button id="tglSchematic" class="active">Schematic</button>
+              <button id="tglMap">OpenStreetMap</button>
+            </div>
+          </div>
+          <div class="map-body">
+            <div id="schematicWrap"><svg id="schematic" viewBox="0 0 600 600" role="img" aria-label="Intersection schematic"></svg></div>
+            <div id="leafletMap" class="hidden"></div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card"><div class="card-head"><h2>Vehicles &amp; queue per lane</h2></div><div class="chart-box"><canvas id="chartLanes"></canvas></div></div>
+          <div class="card"><div class="card-head"><h2>Current vs 5-min forecast</h2></div><div class="chart-box"><canvas id="chartForecast"></canvas></div></div>
+          <div class="card"><div class="card-head"><h2>System performance index</h2></div>
+            <div class="perf">
+              <div class="gauge"><svg viewBox="0 0 120 70"><path d="M10 60 A50 50 0 0 1 110 60" class="g-bg"/><path id="gaugeArc" d="M10 60 A50 50 0 0 1 110 60" class="g-fg" pathLength="100" stroke-dasharray="0 100"/></svg>
+                <div class="g-val"><b id="perfValue">--</b><span>/100</span></div></div>
+              <div class="perf-side"><span class="label">Avg wait (est.)</span><b id="avgWait">-- s</b>
+                <div class="spark"><canvas id="chartPerf"></canvas></div></div>
+            </div></div>
+          <div class="card"><div class="card-head"><h2>Emergency &amp; accident alerts</h2></div><ul id="alertFeed" class="feed"><li class="empty">No alerts yet</li></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CCTV -->
+    <section id="view-cctv" class="view">
+      <div class="cctv-grid" id="cctvGrid"></div>
+      <p class="note">Vision overlay is rendered from Contract A metrics (count, queue, density). Raw video is not carried by the hub.</p>
+    </section>
+
+    <!-- TWIN -->
+    <section id="view-twin" class="view">
+      <div class="twin-grid">
+        <div class="card"><div class="card-head"><h2>RL agent state</h2></div>
+          <dl class="kv">
+            <dt>Decision source</dt><dd id="twDecision">--</dd>
+            <dt>Active lane</dt><dd id="twLane">--</dd>
+            <dt>Phase</dt><dd id="twPhase">--</dd>
+            <dt>Mode</dt><dd id="twMode">--</dd>
+            <dt>Telemetry samples (episode)</dt><dd id="twSteps">0</dd>
+            <dt>Episode reward (proxy)</dt><dd id="twReward">0.0</dd>
+            <dt>Last payload</dt><dd id="twPayload">--</dd>
+          </dl>
+          <button id="twReset" class="btn">Reset episode</button>
+        </div>
+        <div class="card"><div class="card-head"><h2>Episode telemetry</h2></div><div class="chart-box tall"><canvas id="chartTwin"></canvas></div></div>
+        <div class="card wide"><div class="card-head"><h2>Per-lane observation vector</h2></div>
+          <table class="tbl"><thead><tr><th>Lane</th><th>Count</th><th>Queue (m)</th><th>Density</th><th>Forecast 5 min</th></tr></thead><tbody id="twTable"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- LOGS -->
+    <section id="view-logs" class="view">
+      <div class="card">
+        <div class="card-head"><h2>Historical MySQL logs</h2><span class="muted" id="logBackend"></span></div>
+        <div class="filters">
+          <select id="logTable"><option value="events">Emergency / accident events</option><option value="traffic">Traffic logs</option></select>
+          <select id="logLane"><option value="">All lanes</option><option>N</option><option>S</option><option>E</option><option>W</option></select>
+          <input id="logSearch" type="search" placeholder="Search text...">
+          <span class="muted" id="logCount"></span>
+        </div>
+        <div class="tbl-wrap"><table class="tbl" id="logTableEl"><thead></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
