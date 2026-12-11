@@ -75,8 +75,9 @@
 
     <!-- CCTV -->
     <section id="view-cctv" class="view">
+      <div class="card vision-live" id="visionLive" hidden><div class="card-head"><h2>Live YOLOv8 vision feed</h2></div><img id="visionFeed" alt="Annotated live detections from the vision module"></div>
       <div class="cctv-grid" id="cctvGrid"></div>
-      <p class="note">Vision overlay is rendered from Contract A metrics (count, queue, density). Raw video is not carried by the hub.</p>
+      <p class="note">Vision overlay is rendered from Contract A metrics (count, queue, density). When `python -m vision.run_vision` is running, its annotated frame appears above the grid.</p>
     </section>
 
     <!-- TWIN -->

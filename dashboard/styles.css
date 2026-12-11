@@ -83,3 +83,5 @@ html,body{margin:0;height:100%;background:var(--canvas);color:var(--text);font:1
 .sig-red.on{fill:var(--red);opacity:1}.sig-yel.on{fill:var(--amber);opacity:1}.sig-grn.on{fill:var(--green);opacity:1}
 .flash{animation:pulse .8s infinite}
 @media (max-width:1100px){.split{grid-template-columns:1fr}.map-card{min-height:480px}.twin-grid{grid-template-columns:1fr}}
+
+.vision-live{margin-bottom:12px}.vision-live[hidden]{display:none}.vision-live img{width:100%;display:block;border-radius:8px}

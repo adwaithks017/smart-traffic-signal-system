@@ -16,3 +16,7 @@ venv/
 # Video files
 *.mp4
 *.avi
+
+# Vision module output
+vision/latest_frame.jpg
+vision/latest_frame.tmp
