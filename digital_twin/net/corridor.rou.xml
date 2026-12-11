@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<routes>
+    <vType id="car" vClass="passenger" length="5.0" minGap="2.5" accel="2.6" decel="4.5" maxSpeed="13.89" sigma="0.0"/>
+    <vType id="emergency" vClass="emergency" length="6.0" minGap="2.0" accel="3.5" decel="5.0" maxSpeed="19.44" sigma="0.0" guiShape="emergency" color="1,0,0"/>
+    <route id="r_J1W_J2E" edges="J1W_J1 J1_J2 J2_J2E"/>
+    <route id="r_J1W_J1N" edges="J1W_J1 J1_J1N"/>
+    <route id="r_J1W_J1S" edges="J1W_J1 J1_J1S"/>
+    <route id="r_J1W_J2N" edges="J1W_J1 J1_J2 J2_J2N"/>
+    <route id="r_J1W_J2S" edges="J1W_J1 J1_J2 J2_J2S"/>
+    <route id="r_J2E_J1W" edges="J2E_J2 J2_J1 J1_J1W"/>
+    <route id="r_J2E_J1N" edges="J2E_J2 J2_J1 J1_J1N"/>
+    <route id="r_J2E_J1S" edges="J2E_J2 J2_J1 J1_J1S"/>
+    <route id="r_J2E_J2N" edges="J2E_J2 J2_J2N"/>
+    <route id="r_J2E_J2S" edges="J2E_J2 J2_J2S"/>
+    <route id="r_J1N_J1W" edges="J1N_J1 J1_J1W"/>
+    <route id="r_J1N_J2E" edges="J1N_J1 J1_J2 J2_J2E"/>
+    <route id="r_J1N_J1S" edges="J1N_J1 J1_J1S"/>
+    <route id="r_J1N_J2N" edges="J1N_J1 J1_J2 J2_J2N"/>
+    <route id="r_J1N_J2S" edges="J1N_J1 J1_J2 J2_J2S"/>
+    <route id="r_J1S_J1W" edges="J1S_J1 J1_J1W"/>
+    <route id="r_J1S_J2E" edges="J1S_J1 J1_J2 J2_J2E"/>
+    <route id="r_J1S_J1N" edges="J1S_J1 J1_J1N"/>
+    <route id="r_J1S_J2N" edges="J1S_J1 J1_J2 J2_J2N"/>
+    <route id="r_J1S_J2S" edges="J1S_J1 J1_J2 J2_J2S"/>
+    <route id="r_J2N_J1W" edges="J2N_J2 J2_J1 J1_J1W"/>
+    <route id="r_J2N_J2E" edges="J2N_J2 J2_J2E"/>
+    <route id="r_J2N_J1N" edges="J2N_J2 J2_J1 J1_J1N"/>
+    <route id="r_J2N_J1S" edges="J2N_J2 J2_J1 J1_J1S"/>
+    <route id="r_J2N_J2S" edges="J2N_J2 J2_J2S"/>
+    <route id="r_J2S_J1W" edges="J2S_J2 J2_J1 J1_J1W"/>
+    <route id="r_J2S_J2E" edges="J2S_J2 J2_J2E"/>
+    <route id="r_J2S_J1N" edges="J2S_J2 J2_J1 J1_J1N"/>
+    <route id="r_J2S_J1S" edges="J2S_J2 J2_J1 J1_J1S"/>
+    <route id="r_J2S_J2N" edges="J2S_J2 J2_J2N"/>
+    <flow id="f_J1W_J2E" type="car" route="r_J1W_J2E" begin="0" end="3600" vehsPerHour="180.00" departLane="best" departSpeed="max"/>
+    <flow id="f_J1W_J1N" type="car" route="r_J1W_J1N" begin="0" end="3600" vehsPerHour="60.00" departLane="best" departSpeed="max"/>
+    <flow id="f_J1W_J1S" type="car" route="r_J1W_J1S" begin="0" end="3600" vehsPerHour="60.00" departLane="best" departSpeed="max"/>
+    <flow id="f_J1W_J2N" type="car" route="r_J1W_J2N" begin="0" end="3600" vehsPerHour="60.00" departLane="best" departSpeed="max"/>
+    <flow id="f_J1W_J2S" type="car" route="r_J1W_J2S" begin="0" end="3600" vehsPerHour="60.00" departLane="best" departSpeed="max"/>
+    <flow id="f_J2E_J1W" type="car" route="r_J2E_J1W" begin="0" end="3600" vehsPerHour="167.14" departLane="best" departSpeed="max"/>
+    <flow id="f_J2E_J1N" type="car" route="r_J2E_J1N" begin="0" end="3600" vehsPerHour="55.71" departLane="best" departSpeed="max"/>
+    <flow id="f_J2E_J1S" type="car" route="r_J2E_J1S" begin="0" end="3600" vehsPerHour="55.71" departLane="best" departSpeed="max"/>
+    <flow id="f_J2E_J2N" type="car" route="r_J2E_J2N" begin="0" end="3600" vehsPerHour="55.71" departLane="best" departSpeed="max"/>
+    <flow id="f_J2E_J2S" type="car" route="r_J2E_J2S" begin="0" end="3600" vehsPerHour="55.71" departLane="best" departSpeed="max"/>
+    <flow id="f_J1N_J1W" type="car" route="r_J1N_J1W" begin="0" end="3600" vehsPerHour="42.00" departLane="best" departSpeed="max"/>
+    <flow id="f_J1N_J2E" type="car" route="r_J1N_J2E" begin="0" end="3600" vehsPerHour="42.00" departLane="best" departSpeed="max"/>
+    <flow id="f_J1N_J1S" type="car" route="r_J1N_J1S" begin="0" end="3600" vehsPerHour="42.00" departLane="best" departSpeed="max"/>
+    <flow id="f_J1N_J2N" type="car" route="r_J1N_J2N" begin="0" end="3600" vehsPerHour="42.00" departLane="best" departSpeed="max"/>
+    <flow id="f_J1N_J2S" type="car" route="r_J1N_J2S" begin="0" end="3600" vehsPerHour="42.00" departLane="best" departSpeed="max"/>
+    <flow id="f_J1S_J1W" type="car" route="r_J1S_J1W" begin="0" end="3600" vehsPerHour="36.00" departLane="best" departSpeed="max"/>
+    <flow id="f_J1S_J2E" type="car" route="r_J1S_J2E" begin="0" end="3600" vehsPerHour="36.00" departLane="best" departSpeed="max"/>
+    <flow id="f_J1S_J1N" type="car" route="r_J1S_J1N" begin="0" end="3600" vehsPerHour="36.00" departLane="best" departSpeed="max"/>
+    <flow id="f_J1S_J2N" type="car" route="r_J1S_J2N" begin="0" end="3600" vehsPerHour="36.00" departLane="best" departSpeed="max"/>
+    <flow id="f_J1S_J2S" type="car" route="r_J1S_J2S" begin="0" end="3600" vehsPerHour="36.00" departLane="best" departSpeed="max"/>
+    <flow id="f_J2N_J1W" type="car" route="r_J2N_J1W" begin="0" end="3600" vehsPerHour="38.00" departLane="best" departSpeed="max"/>
+    <flow id="f_J2N_J2E" type="car" route="r_J2N_J2E" begin="0" end="3600" vehsPerHour="38.00" departLane="best" departSpeed="max"/>
+    <flow id="f_J2N_J1N" type="car" route="r_J2N_J1N" begin="0" end="3600" vehsPerHour="38.00" departLane="best" departSpeed="max"/>
+    <flow id="f_J2N_J1S" type="car" route="r_J2N_J1S" begin="0" end="3600" vehsPerHour="38.00" departLane="best" departSpeed="max"/>
+    <flow id="f_J2N_J2S" type="car" route="r_J2N_J2S" begin="0" end="3600" vehsPerHour="38.00" departLane="best" departSpeed="max"/>
+    <flow id="f_J2S_J1W" type="car" route="r_J2S_J1W" begin="0" end="3600" vehsPerHour="34.00" departLane="best" departSpeed="max"/>
+    <flow id="f_J2S_J2E" type="car" route="r_J2S_J2E" begin="0" end="3600" vehsPerHour="34.00" departLane="best" departSpeed="max"/>
+    <flow id="f_J2S_J1N" type="car" route="r_J2S_J1N" begin="0" end="3600" vehsPerHour="34.00" departLane="best" departSpeed="max"/>
+    <flow id="f_J2S_J1S" type="car" route="r_J2S_J1S" begin="0" end="3600" vehsPerHour="34.00" departLane="best" departSpeed="max"/>
+    <flow id="f_J2S_J2N" type="car" route="r_J2S_J2N" begin="0" end="3600" vehsPerHour="34.00" departLane="best" departSpeed="max"/>
+    <vehicle id="emg_a" type="emergency" route="r_J1W_J2E" depart="120" departLane="best" departSpeed="max"/>
+    <vehicle id="emg_b" type="emergency" route="r_J2N_J1S" depart="300" departLane="best" departSpeed="max"/>
+</routes>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<edges>
+    <edge id="J1N_J1" from="J1N" to="J1" numLanes="1" speed="13.89" priority="2"/>
+    <edge id="J1_J1N" from="J1" to="J1N" numLanes="1" speed="13.89" priority="2"/>
+    <edge id="J2_J1" from="J2" to="J1" numLanes="1" speed="13.89" priority="2"/>
+    <edge id="J1S_J1" from="J1S" to="J1" numLanes="1" speed="13.89" priority="2"/>
+    <edge id="J1_J1S" from="J1" to="J1S" numLanes="1" speed="13.89" priority="2"/>
+    <edge id="J1W_J1" from="J1W" to="J1" numLanes="1" speed="13.89" priority="2"/>
+    <edge id="J1_J1W" from="J1" to="J1W" numLanes="1" speed="13.89" priority="2"/>
+    <edge id="J2N_J2" from="J2N" to="J2" numLanes="1" speed="13.89" priority="2"/>
+    <edge id="J2_J2N" from="J2" to="J2N" numLanes="1" speed="13.89" priority="2"/>
+    <edge id="J2E_J2" from="J2E" to="J2" numLanes="1" speed="13.89" priority="2"/>
+    <edge id="J2_J2E" from="J2" to="J2E" numLanes="1" speed="13.89" priority="2"/>
+    <edge id="J2S_J2" from="J2S" to="J2" numLanes="1" speed="13.89" priority="2"/>
+    <edge id="J2_J2S" from="J2" to="J2S" numLanes="1" speed="13.89" priority="2"/>
+    <edge id="J1_J2" from="J1" to="J2" numLanes="1" speed="13.89" priority="2"/>
+</edges>

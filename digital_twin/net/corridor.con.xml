@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<connections>
+    <connection from="J1N_J1" to="J1_J2" fromLane="0" toLane="0" tl="J1" linkIndex="0"/>
+    <connection from="J1N_J1" to="J1_J1S" fromLane="0" toLane="0" tl="J1" linkIndex="1"/>
+    <connection from="J1N_J1" to="J1_J1W" fromLane="0" toLane="0" tl="J1" linkIndex="2"/>
+    <connection from="J2_J1" to="J1_J1N" fromLane="0" toLane="0" tl="J1" linkIndex="3"/>
+    <connection from="J2_J1" to="J1_J1S" fromLane="0" toLane="0" tl="J1" linkIndex="4"/>
+    <connection from="J2_J1" to="J1_J1W" fromLane="0" toLane="0" tl="J1" linkIndex="5"/>
+    <connection from="J1S_J1" to="J1_J1N" fromLane="0" toLane="0" tl="J1" linkIndex="6"/>
+    <connection from="J1S_J1" to="J1_J2" fromLane="0" toLane="0" tl="J1" linkIndex="7"/>
+    <connection from="J1S_J1" to="J1_J1W" fromLane="0" toLane="0" tl="J1" linkIndex="8"/>
+    <connection from="J1W_J1" to="J1_J1N" fromLane="0" toLane="0" tl="J1" linkIndex="9"/>
+    <connection from="J1W_J1" to="J1_J2" fromLane="0" toLane="0" tl="J1" linkIndex="10"/>
+    <connection from="J1W_J1" to="J1_J1S" fromLane="0" toLane="0" tl="J1" linkIndex="11"/>
+    <connection from="J2N_J2" to="J2_J2E" fromLane="0" toLane="0" tl="J2" linkIndex="0"/>
+    <connection from="J2N_J2" to="J2_J2S" fromLane="0" toLane="0" tl="J2" linkIndex="1"/>
+    <connection from="J2N_J2" to="J2_J1" fromLane="0" toLane="0" tl="J2" linkIndex="2"/>
+    <connection from="J2E_J2" to="J2_J2N" fromLane="0" toLane="0" tl="J2" linkIndex="3"/>
+    <connection from="J2E_J2" to="J2_J2S" fromLane="0" toLane="0" tl="J2" linkIndex="4"/>
+    <connection from="J2E_J2" to="J2_J1" fromLane="0" toLane="0" tl="J2" linkIndex="5"/>
+    <connection from="J2S_J2" to="J2_J2N" fromLane="0" toLane="0" tl="J2" linkIndex="6"/>
+    <connection from="J2S_J2" to="J2_J2E" fromLane="0" toLane="0" tl="J2" linkIndex="7"/>
+    <connection from="J2S_J2" to="J2_J1" fromLane="0" toLane="0" tl="J2" linkIndex="8"/>
+    <connection from="J1_J2" to="J2_J2N" fromLane="0" toLane="0" tl="J2" linkIndex="9"/>
+    <connection from="J1_J2" to="J2_J2E" fromLane="0" toLane="0" tl="J2" linkIndex="10"/>
+    <connection from="J1_J2" to="J2_J2S" fromLane="0" toLane="0" tl="J2" linkIndex="11"/>
+</connections>

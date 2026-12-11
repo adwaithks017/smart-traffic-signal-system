@@ -54,7 +54,7 @@
             </div>
           </div>
           <div class="map-body">
-            <div id="schematicWrap"><svg id="schematic" viewBox="0 0 600 600" role="img" aria-label="Intersection schematic"></svg></div>
+            <div id="schematicWrap"><svg id="schematic" viewBox="0 0 600 616" role="img" aria-label="Intersection schematic"></svg></div>
             <div id="leafletMap" class="hidden"></div>
           </div>
         </div>
@@ -88,8 +88,13 @@
             <dt>Active lane</dt><dd id="twLane">--</dd>
             <dt>Phase</dt><dd id="twPhase">--</dd>
             <dt>Mode</dt><dd id="twMode">--</dd>
+            <dt>Policy</dt><dd id="twPolicy">--</dd>
+            <dt>Policy confidence</dt><dd id="twConf">--</dd>
+            <dt>Agent J1 action</dt><dd id="twJ1">--</dd>
+            <dt>Agent J2 action</dt><dd id="twJ2">--</dd>
             <dt>Telemetry samples (episode)</dt><dd id="twSteps">0</dd>
-            <dt>Episode reward (proxy)</dt><dd id="twReward">0.0</dd>
+            <dt id="twRewardLabel">Episode reward (proxy)</dt><dd id="twReward">0.0</dd>
+            <dt>Training (greedy vs fixed-time)</dt><dd id="twTrain">--</dd>
             <dt>Last payload</dt><dd id="twPayload">--</dd>
           </dl>
           <button id="twReset" class="btn">Reset episode</button>
