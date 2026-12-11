@@ -12,6 +12,7 @@ Endpoints
     GET  /api/digital-twin/status   live RL telemetry (reward, confidence, agent actions)
     POST /api/digital-twin/reset    restart the telemetry episode
     GET  /api/logs            latest traffic_logs + emergency_events
+    GET  /api/vision/frame    latest annotated frame from the vision module (404 when stale)
     GET  /                    static dashboard from ../dashboard (when present)
 """
 
@@ -21,6 +22,7 @@ import asyncio
 import logging
 import os
 import sys
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Optional
@@ -31,6 +33,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from dotenv import load_dotenv  # noqa: E402
 from fastapi import FastAPI  # noqa: E402
+from fastapi.responses import FileResponse, JSONResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
 from central_hub.controller import SignalController, create_controller  # noqa: E402
@@ -54,6 +57,8 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 LOGGER = logging.getLogger("central_hub")
 
 DASHBOARD_DIR = REPO_ROOT / "dashboard"
+VISION_FRAME_PATH = REPO_ROOT / "vision" / "latest_frame.jpg"
+VISION_FRAME_MAX_AGE_S = 5.0
 TICK_SECONDS = 1.0
 
 
@@ -279,6 +284,19 @@ async def logs() -> dict[str, Any]:
     traffic = await asyncio.to_thread(hub.storage.latest_traffic, 50)
     events = await asyncio.to_thread(hub.storage.latest_events, 50)
     return {"storage_backend": hub.storage.backend, "traffic_logs": traffic, "emergency_events": events}
+
+
+@app.get("/api/vision/frame")
+async def vision_frame() -> Any:
+    """Latest annotated frame written by `python -m vision.run_vision` (404 unless it is fresh)."""
+    try:
+        age = time.time() - VISION_FRAME_PATH.stat().st_mtime
+    except OSError:
+        return JSONResponse({"available": False}, status_code=404, headers={"Cache-Control": "no-store"})
+    if age > VISION_FRAME_MAX_AGE_S:
+        return JSONResponse({"available": False, "age_s": round(age, 1)}, status_code=404,
+                            headers={"Cache-Control": "no-store"})
+    return FileResponse(VISION_FRAME_PATH, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
 
 if DASHBOARD_DIR.is_dir():

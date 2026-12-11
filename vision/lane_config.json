@@ -1,0 +1,273 @@
+{
+  "active_profile": "quad",
+  "settings": {
+    "queue_start_gap_m": 10.0,
+    "queue_gap_m": 8.0,
+    "stopped_window_s": 1.0,
+    "stopped_tolerance_frac": 0.12,
+    "accident_stationary_s": 2.0,
+    "accident_persist_s": 2.0,
+    "accident_clear_s": 3.0,
+    "accident_overlap_iou": 0.05,
+    "emergency_min_hits": 3,
+    "emergency_hold_s": 3.0,
+    "confidence": 0.35,
+    "imgsz": 640
+  },
+  "profiles": {
+    "quad": {
+      "mode": "quad",
+      "description": "One top-down CCTV feed of the whole intersection (calibrated for the synthetic 1280x720 scene; recalibrate polygons for your camera).",
+      "lanes": {
+        "N": {
+          "polygon": [
+            [
+              0.4375,
+              0.0
+            ],
+            [
+              0.5,
+              0.0
+            ],
+            [
+              0.5,
+              0.38889
+            ],
+            [
+              0.4375,
+              0.38889
+            ]
+          ],
+          "stop_line": [
+            0.46875,
+            0.38889
+          ],
+          "far_point": [
+            0.46875,
+            0.0
+          ],
+          "length_m": 56.0
+        },
+        "S": {
+          "polygon": [
+            [
+              0.5,
+              0.61111
+            ],
+            [
+              0.5625,
+              0.61111
+            ],
+            [
+              0.5625,
+              1.0
+            ],
+            [
+              0.5,
+              1.0
+            ]
+          ],
+          "stop_line": [
+            0.53125,
+            0.61111
+          ],
+          "far_point": [
+            0.53125,
+            1.0
+          ],
+          "length_m": 56.0
+        },
+        "E": {
+          "polygon": [
+            [
+              0.5625,
+              0.38889
+            ],
+            [
+              1.0,
+              0.38889
+            ],
+            [
+              1.0,
+              0.5
+            ],
+            [
+              0.5625,
+              0.5
+            ]
+          ],
+          "stop_line": [
+            0.5625,
+            0.44444
+          ],
+          "far_point": [
+            1.0,
+            0.44444
+          ],
+          "length_m": 112.0
+        },
+        "W": {
+          "polygon": [
+            [
+              0.0,
+              0.5
+            ],
+            [
+              0.4375,
+              0.5
+            ],
+            [
+              0.4375,
+              0.61111
+            ],
+            [
+              0.0,
+              0.61111
+            ]
+          ],
+          "stop_line": [
+            0.4375,
+            0.58333
+          ],
+          "far_point": [
+            0.0,
+            0.58333
+          ],
+          "length_m": 112.0
+        }
+      }
+    },
+    "multi": {
+      "mode": "multi",
+      "description": "Four separate lane streams/webcams tiled 2x2 (N top-left, S top-right, E bottom-left, W bottom-right). Each camera looks down its approach with the stop line at the bottom of the image.",
+      "tile_size": [
+        640,
+        360
+      ],
+      "tile_order": [
+        "N",
+        "S",
+        "E",
+        "W"
+      ],
+      "lanes": {
+        "N": {
+          "polygon": [
+            [
+              0.1,
+              0.025
+            ],
+            [
+              0.4,
+              0.025
+            ],
+            [
+              0.4,
+              0.475
+            ],
+            [
+              0.1,
+              0.475
+            ]
+          ],
+          "stop_line": [
+            0.25,
+            0.46
+          ],
+          "far_point": [
+            0.25,
+            0.025
+          ],
+          "length_m": 60.0
+        },
+        "S": {
+          "polygon": [
+            [
+              0.6,
+              0.025
+            ],
+            [
+              0.9,
+              0.025
+            ],
+            [
+              0.9,
+              0.475
+            ],
+            [
+              0.6,
+              0.475
+            ]
+          ],
+          "stop_line": [
+            0.75,
+            0.46
+          ],
+          "far_point": [
+            0.75,
+            0.025
+          ],
+          "length_m": 60.0
+        },
+        "E": {
+          "polygon": [
+            [
+              0.1,
+              0.525
+            ],
+            [
+              0.4,
+              0.525
+            ],
+            [
+              0.4,
+              0.975
+            ],
+            [
+              0.1,
+              0.975
+            ]
+          ],
+          "stop_line": [
+            0.25,
+            0.96
+          ],
+          "far_point": [
+            0.25,
+            0.525
+          ],
+          "length_m": 60.0
+        },
+        "W": {
+          "polygon": [
+            [
+              0.6,
+              0.525
+            ],
+            [
+              0.9,
+              0.525
+            ],
+            [
+              0.9,
+              0.975
+            ],
+            [
+              0.6,
+              0.975
+            ]
+          ],
+          "stop_line": [
+            0.75,
+            0.96
+          ],
+          "far_point": [
+            0.75,
+            0.525
+          ],
+          "length_m": 60.0
+        }
+      }
+    }
+  }
+}

@@ -282,6 +282,17 @@
       grid.appendChild(cam);
     });
   }
+  /* live annotated frame from the vision module (shown only while fresh) */
+  function pollVisionFeed() {
+    var box = $("visionLive"), img = $("visionFeed");
+    if (!box || !img || state.view !== "cctv") return;
+    var probe = new Image();
+    probe.onload = function () { img.src = probe.src; box.hidden = false; };
+    probe.onerror = function () { box.hidden = true; };
+    probe.src = "/api/vision/frame?t=" + Date.now();
+  }
+  setInterval(pollVisionFeed, 1000);
+
   function renderCctv(d) {
     LANES.forEach(function (ln) {
       var m = (d.lanes || {})[ln] || {};
